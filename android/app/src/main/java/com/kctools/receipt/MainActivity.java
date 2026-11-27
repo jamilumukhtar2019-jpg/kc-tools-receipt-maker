@@ -10,6 +10,12 @@ import android.print.PrintManager;
 import android.print.PrintDocumentAdapter;
 import android.annotation.SuppressLint;
 import android.util.Base64;
+import android.content.ContentValues;
+import android.net.Uri;
+import android.os.Environment;
+import android.provider.MediaStore;
+import java.io.OutputStream;
+import android.widget.Toast;
 import android.view.ViewGroup;
 import java.io.InputStream;
 import java.io.ByteArrayOutputStream;
@@ -81,6 +87,33 @@ public class MainActivity extends Activity {
                 if (manager != null && webView != null) {
                     PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter("KC-TOOLS-Receipt");
                     manager.print("KC TOOLS Receipt", adapter, null);
+                }
+            });
+        }
+
+        @JavascriptInterface public void saveJpeg(String dataUrl, String filename) {
+            runOnUiThread(() -> {
+                try {
+                    int comma = dataUrl.indexOf(",");
+                    if (comma < 0) throw new IllegalArgumentException("Invalid image data");
+                    byte[] bytes = Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT);
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.Images.Media.DISPLAY_NAME, filename == null ? "KC-TOOLS-Receipt.jpg" : filename);
+                    values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                    values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/KC TOOLS Receipts");
+                    Uri imageUri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                    if (imageUri == null) throw new IllegalStateException("Could not create image file");
+                    try (OutputStream stream = getContentResolver().openOutputStream(imageUri)) {
+                        if (stream == null) throw new IllegalStateException("Could not write image");
+                        stream.write(bytes);
+                    }
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("image/jpeg");
+                    send.putExtra(Intent.EXTRA_STREAM, imageUri);
+                    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(send, "Share receipt JPEG"));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Could not save JPEG: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 }
             });
         }
