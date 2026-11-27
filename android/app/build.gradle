@@ -1,7 +1,7 @@
 plugins { id 'com.android.application' }
 
 android {
-    namespace 'com.kctools.ventures.receipt'
+    namespace 'com.kctools.receipt'
     compileSdk 35
 
     defaultConfig {
