@@ -1,4 +1,4 @@
-name: Build KC TOOLS Android APK
+name: Build KC TOOLS VENTURES Customer Edition APK
 on:
   workflow_dispatch:
 permissions:
@@ -24,6 +24,8 @@ jobs:
           curl -L --fail --silent --show-error 'https://github.com/user-attachments/assets/e78b6f80-d396-4dfd-ba72-1254f194d352' -o android/app/src/main/assets/logo.png
           mkdir -p android/app/src/main/res/drawable-nodpi
           cp android/app/src/main/assets/logo.png android/app/src/main/res/drawable-nodpi/app_logo.png
+          mkdir -p android/app/src/main/assets/app
+          cp index.html android/app/src/main/assets/app/index.html
           file android/app/src/main/assets/logo.png
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
@@ -31,6 +33,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: KC-TOOLS-CUSTOMER-TEMPLATE-APK
+          name: KC-TOOLS-VENTURES-CUSTOMER-EDITION-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
