@@ -1,4 +1,5 @@
 name: Build KC TOOLS VENTURES Customer Edition APK
+run-name: Customer APK validation
 on:
   workflow_dispatch:
   push:
