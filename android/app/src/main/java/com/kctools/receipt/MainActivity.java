@@ -56,7 +56,8 @@ public class MainActivity extends Activity {
             @Override public void onPageFinished(WebView view, String url) {
                 String script = "(function(){try{" +
                     "var logo=document.querySelector('.company-logo');" +
-                    "if(logo){" +
+                    "var customBrand=null;try{customBrand=JSON.parse(localStorage.getItem('kcCompanyBrand')||'null');}catch(e){}" +
+                    "if(logo && !(customBrand && customBrand.logo)){" +
                     (logoDataUrl.isEmpty() ? "" : "logo.src='" + logoDataUrl + "';") +
                     "logo.style.display='block';logo.style.width='120px';logo.style.height='auto';logo.style.objectFit='contain';}" +
                     "if(!navigator.share){Object.defineProperty(navigator,'share',{value:function(d){KCNative.share((d&&d.text)||document.body.innerText);return Promise.resolve();}});}" +
