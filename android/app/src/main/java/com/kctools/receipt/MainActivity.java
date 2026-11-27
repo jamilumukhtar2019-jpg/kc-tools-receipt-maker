@@ -33,7 +33,7 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
                 view.evaluateJavascript(
-                    "(function(){try{if(!navigator.share){Object.defineProperty(navigator,'share',{value:function(d){KCNative.share((d&&d.text)||document.body.innerText);return Promise.resolve();}});}window.print=function(){KCNative.printReceipt();};}catch(e){}})();",
+                    "(function(){try{var logo=document.querySelector('.company-logo');if(logo){logo.src='file:///android_asset/logo.png';logo.style.display='block';}if(!navigator.share){Object.defineProperty(navigator,'share',{value:function(d){KCNative.share((d&&d.text)||document.body.innerText);return Promise.resolve();}});}window.print=function(){KCNative.printReceipt();};}catch(e){}})();",
                     null
                 );
             }
