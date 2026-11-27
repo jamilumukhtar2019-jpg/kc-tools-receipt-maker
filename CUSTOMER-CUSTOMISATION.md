@@ -12,7 +12,7 @@ This branch (`kc-master-template`) is the preserved starting template for future
 
 ## Current company details in the template
 
-The starting template currently contains KC TOOLS VENTURES branding and receipt details. These are the defaults to preserve for the owner's original edition, not a shared live profile for every customer.
+The starting template contains a Company branding settings panel. On a customer-specific copy, it can change the company name, address, phone, email, logo and receipt colours; those settings are saved in that browser/app's local storage. The same branding is used on the receipt, print/PDF layout, JPEG export, sharing text and page title. The Android launcher icon, Android app label, package ID and web manifest still need separate source/build changes for each customer APK.
 
 ## Before delivery to a customer
 
