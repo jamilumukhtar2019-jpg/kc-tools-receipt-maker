@@ -70,7 +70,7 @@ public class MainActivity extends Activity {
         setContentView(webView, new ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (savedInstanceState != null) webView.restoreState(savedInstanceState);
-        else webView.loadUrl("https://jamilumukhtar2019-jpg.github.io/kc-tools-receipt-maker/");
+        else webView.loadUrl("file:///android_asset/app/index.html");
     }
 
     private class AppBridge {
