@@ -9,15 +9,31 @@ import android.graphics.Color;
 import android.print.PrintManager;
 import android.print.PrintDocumentAdapter;
 import android.annotation.SuppressLint;
-import android.net.Uri;
+import android.util.Base64;
 import android.view.ViewGroup;
+import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private String logoDataUrl = "";
+
+    private String loadBundledLogo() {
+        try {
+            InputStream in = getAssets().open("logo.png");
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            int n;
+            while ((n = in.read(buffer)) > 0) out.write(buffer, 0, n);
+            in.close();
+            return "data:image/png;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+        } catch (Exception e) { return ""; }
+    }
 
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        logoDataUrl = loadBundledLogo();
         getWindow().setStatusBarColor(Color.rgb(6,75,50));
         getWindow().setNavigationBarColor(Color.BLACK);
         webView = new WebView(this);
@@ -32,10 +48,15 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new AppBridge(), "KCNative");
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
-                view.evaluateJavascript(
-                    "(function(){try{var logo=document.querySelector('.company-logo');if(logo){logo.src='file:///android_asset/logo.png';logo.style.display='block';}if(!navigator.share){Object.defineProperty(navigator,'share',{value:function(d){KCNative.share((d&&d.text)||document.body.innerText);return Promise.resolve();}});}window.print=function(){KCNative.printReceipt();};}catch(e){}})();",
-                    null
-                );
+                String script = "(function(){try{" +
+                    "var logo=document.querySelector('.company-logo');" +
+                    "if(logo){" +
+                    (logoDataUrl.isEmpty() ? "" : "logo.src='" + logoDataUrl + "';") +
+                    "logo.style.display='block';logo.style.width='120px';logo.style.height='auto';logo.style.objectFit='contain';}" +
+                    "if(!navigator.share){Object.defineProperty(navigator,'share',{value:function(d){KCNative.share((d&&d.text)||document.body.innerText);return Promise.resolve();}});}" +
+                    "window.print=function(){KCNative.printReceipt();};" +
+                    "}catch(e){}})();";
+                view.evaluateJavascript(script, null);
             }
         });
         webView.setWebChromeClient(new WebChromeClient());
