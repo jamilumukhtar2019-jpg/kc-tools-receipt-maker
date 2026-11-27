@@ -22,6 +22,11 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Bundle company logo into Android app
+        run: |
+          mkdir -p android/app/src/main/assets
+          curl -L --fail --silent --show-error 'https://github.com/user-attachments/assets/e78b6f80-d396-4dfd-ba72-1254f194d352' -o android/app/src/main/assets/logo.png
+          file android/app/src/main/assets/logo.png
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
         working-directory: android
